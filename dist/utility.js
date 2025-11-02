@@ -1,42 +1,6 @@
 import axios from "axios";
 import chalk from "chalk";
-import { rl } from "./index.js";
 import { log } from "node:console";
-export function getInput(input) {
-    const trimmedInput = input.trim();
-    // user details -----
-    if (trimmedInput.startsWith("fetch")) {
-        const username = trimmedInput.slice(6);
-        if (!username)
-            console.log(chalk.red("Please Provide a Valid Username  !!!"));
-        console.log(chalk.green(`Fetching ${username} details...`));
-        fetchUser(username);
-    }
-    // user followers
-    if (trimmedInput.startsWith("followers")) {
-        const username = trimmedInput.slice(10);
-        if (!username)
-            console.log(chalk.red("Please Provide a Valid Username  !!!"));
-        console.log(chalk.green(`Fetching ${username} details...`));
-        fetchUserFollowers(username);
-    }
-    // user following
-    if (trimmedInput.startsWith("following")) {
-        const username = trimmedInput.slice(10);
-        if (!username)
-            console.log(chalk.red("Please Provide a Valid Username  !!!"));
-        console.log(chalk.green(`Fetching ${username} details...`));
-        fetchUserFollowing(username);
-    }
-    // help ---
-    if (trimmedInput === "help")
-        availCommands();
-    // exit --
-    if (trimmedInput === "exit") {
-        rl.close();
-        rl.removeAllListeners();
-    }
-}
 export async function fetchUser(username) {
     try {
         const res = await axios.get(`https://api.github.com/users/${username}`);
@@ -54,7 +18,6 @@ export async function fetchUser(username) {
         displayUserProfile(curatedData);
     }
     catch (error) {
-        log(error);
         console.error(chalk.red.bold("Failed to fetch user detaols"));
         return null;
     }
@@ -96,6 +59,26 @@ export async function fetchUserFollowing(username) {
         return null;
     }
 }
+export async function fetchUserStarred(username) {
+    try {
+        const res = await axios.get(`https://api.github.com/users/${username}/starred`);
+        const data = res.data;
+        const curatedData = data.map((repo) => {
+            return {
+                id: repo.id,
+                name: repo.name,
+                desc: repo.description || "No description provided.",
+                html_url: repo.html_url,
+            };
+        });
+        displayUserStarred(curatedData);
+    }
+    catch (error) {
+        log(error);
+        console.error(chalk.red.bold("Failed to fetch user following"));
+        return null;
+    }
+}
 export function displayUserProfile(data) {
     const curatedData = {
         name: data.name,
@@ -125,6 +108,7 @@ export function displayUserProfile(data) {
     console.log(chalk.bold.cyan("Following:      ") + chalk.green(curatedData.following));
     console.log(line + "\n");
 }
+// will make this one function  later
 export function displayUserFollowing(data) {
     const line = chalk.gray("─".repeat(50));
     console.log("\n" + line);
@@ -158,9 +142,26 @@ export function displayUserFollower(data) {
             chalk.white(`${user.name}`) +
             chalk.gray(`   (${user.html_url})`));
     });
-    console.log("\n" + chalk.gray(`Total following: ${data.length}`));
+    console.log("\n" + chalk.gray(`Total Followers: ${data.length}`));
     console.log(line + "\n");
     // console.log(line + "\n");
+}
+export function displayUserStarred(data) {
+    const line = chalk.gray("─".repeat(50));
+    console.log("\n" + line);
+    console.log(chalk.white.bold("⭐ Starred Repositories:\n"));
+    if (!data || data.length === 0) {
+        console.log(chalk.red("No starred repositories found.\n"));
+        console.log(line + "\n");
+        return;
+    }
+    data.forEach((repo, index) => {
+        console.log(`${chalk.cyan(index + 1 + ".")} ${chalk.white.bold(repo.name)}`);
+        console.log(chalk.gray(repo.desc));
+        console.log(chalk.blue(repo.html_url));
+        console.log(line);
+    });
+    console.log(chalk.gray(`Total starred repos: ${data.length}\n`));
 }
 export function availCommands() {
     log(chalk.white.bold("\nAvailable Commands:\n"));

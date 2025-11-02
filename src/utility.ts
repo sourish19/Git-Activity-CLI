@@ -1,7 +1,6 @@
 import axios from "axios";
 import chalk from "chalk";
 
-import { rl } from "./index.js";
 import { log } from "node:console";
 
 interface UserProfile {
@@ -21,48 +20,11 @@ interface UserData {
   html_url: string;
 }
 
-export function getInput(input: string) {
-  const trimmedInput = input.trim();
-
-  // user details -----
-  if (trimmedInput.startsWith("fetch")) {
-    const username = trimmedInput.slice(6);
-
-    if (!username)
-      console.log(chalk.red("Please Provide a Valid Username  !!!"));
-    console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUser(username);
-  }
-
-  // user followers
-  if (trimmedInput.startsWith("followers")) {
-    const username = trimmedInput.slice(10);
-
-    if (!username)
-      console.log(chalk.red("Please Provide a Valid Username  !!!"));
-
-    console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUserFollowers(username);
-  }
-
-  // user following
-  if (trimmedInput.startsWith("following")) {
-    const username = trimmedInput.slice(10);
-
-    if (!username)
-      console.log(chalk.red("Please Provide a Valid Username  !!!"));
-    console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUserFollowing(username);
-  }
-
-  // help ---
-  if (trimmedInput === "help") availCommands();
-
-  // exit --
-  if (trimmedInput === "exit") {
-    rl.close();
-    rl.removeAllListeners();
-  }
+interface UserStarred {
+  id: number;
+  name: string;
+  description: string;
+  html_url: string;
 }
 
 export async function fetchUser(username: string) {
@@ -83,7 +45,6 @@ export async function fetchUser(username: string) {
 
     displayUserProfile(curatedData);
   } catch (error) {
-    log(error);
     console.error(chalk.red.bold("Failed to fetch user detaols"));
     return null;
   }
@@ -127,6 +88,30 @@ export async function fetchUserFollowing(username: string) {
     });
 
     displayUserFollowing(curatedData);
+  } catch (error) {
+    log(error);
+    console.error(chalk.red.bold("Failed to fetch user following"));
+    return null;
+  }
+}
+
+export async function fetchUserStarred(username: string) {
+  try {
+    const res = await axios.get(
+      `https://api.github.com/users/${username}/starred`
+    );
+    const data: UserStarred[] = res.data;
+
+    const curatedData = data.map((repo) => {
+      return {
+        id: repo.id,
+        name: repo.name,
+        desc: repo.description || "No description provided.",
+        html_url: repo.html_url,
+      };
+    });
+
+    displayUserStarred(curatedData);
   } catch (error) {
     log(error);
     console.error(chalk.red.bold("Failed to fetch user following"));
@@ -238,75 +223,26 @@ export function displayUserFollower(data: any[]) {
   // console.log(line + "\n");
 }
 
-export function availCommands() {
-  log(chalk.white.bold("\nAvailable Commands:\n"));
+export function displayUserStarred(data: any[]) {
+  const line = chalk.gray("─".repeat(50));
+  console.log("\n" + line);
+  console.log(chalk.white.bold("⭐ Starred Repositories:\n"));
 
-  log(chalk.cyan.bold("Activity Commands"));
-  log(
-    chalk.gray(
-      "\t fetch <username>             → Fetch recent activity for a user"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t filter <username> <eventType>→ Show activity filtered by event type"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t stats <username>              → Display summary of event counts by type"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t since <username> <days>       → Show activity from the last N days"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t view <username> <index>       → View details of a specific event\n"
-    )
-  );
+  if (!data || data.length === 0) {
+    console.log(chalk.red("No starred repositories found.\n"));
+    console.log(line + "\n");
+    return;
+  }
 
-  log(chalk.cyan.bold("Repository Commands"));
-  log(
-    chalk.gray(
-      "\t repos <username>              → List all public repositories"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t top-repos <username>          → Show top repositories by stars"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t repo-info <user>/<repo>       → Display info about a specific repository"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t repo-commits <user>/<repo>    → Show recent commits of a repository\n"
-    )
-  );
+  data.forEach((repo, index) => {
+    console.log(
+      `${chalk.cyan(index + 1 + ".")} ${chalk.white.bold(repo.name)}`
+    );
+    console.log(chalk.gray(repo.desc));
+    console.log(chalk.blue(repo.html_url));
+    console.log(line);
+  });
 
-  log(chalk.cyan.bold("User Commands"));
-  log(chalk.gray("\t profile <username>            → Display user profile"));
-  log(
-    chalk.gray("\t followers <username>          → List followers of the user")
-  );
-  log(
-    chalk.gray(
-      "\t following <username>          → List users followed by the user"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t starred <username>            → List repositories starred by the user\n"
-    )
-  );
-
-  log(chalk.cyan.bold("Utility Commands"));
-  log(chalk.gray("\t help                          → Show this list again"));
-  log(chalk.gray("\t exit                          → Quit the CLI\n"));
+  console.log(chalk.gray(`Total starred repos: ${data.length}\n`));
 }
+
