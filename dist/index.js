@@ -19,8 +19,8 @@ exports.rl = (0, promises_1.createInterface)({
 function getInput(input) {
     const trimmedInput = input.trim();
     // user details -----
-    if (trimmedInput.startsWith("fetch")) {
-        const username = trimmedInput.slice(6);
+    if (trimmedInput.startsWith("profile")) {
+        const username = trimmedInput.slice(8);
         if (!username)
             console.log(chalk_1.default.red("Please Provide a Valid Username  !!!"));
         console.log(chalk_1.default.green(`Fetching ${username} details...`));

@@ -21,8 +21,8 @@ export function getInput(input: string) {
   const trimmedInput = input.trim();
 
   // user details -----
-  if (trimmedInput.startsWith("fetch")) {
-    const username = trimmedInput.slice(6);
+  if (trimmedInput.startsWith("profile")) {
+    const username = trimmedInput.slice(8);
 
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));

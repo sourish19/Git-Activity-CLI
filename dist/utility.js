@@ -224,20 +224,21 @@ function displayUserStarred(data) {
 function displayUserRepos(data) {
     const line = chalk_1.default.gray("─".repeat(60));
     console.log("\n" + line);
-    console.log(chalk_1.default.white.bold("📝 Recent Commits:\n"));
+    console.log(chalk_1.default.white.bold("User Repositories:\n"));
     if (!data || data.length === 0) {
-        console.log(chalk_1.default.red("No commits found.\n"));
+        console.log(chalk_1.default.red("No repositories found.\n"));
         console.log(line + "\n");
         return;
     }
-    data.forEach((commit, index) => {
-        console.log(`${chalk_1.default.cyan(index + 1 + ".")} ${chalk_1.default.white.bold(commit.commit)}`);
-        console.log(chalk_1.default.gray(`Committer:`), chalk_1.default.white(commit.committer));
-        console.log(chalk_1.default.gray(`Date:`), chalk_1.default.white(new Date(commit.date).toLocaleString()));
-        console.log(chalk_1.default.blue(commit.html_url));
+    data.forEach((repo, index) => {
+        console.log(`${chalk_1.default.cyan(index + 1 + ".")} ${chalk_1.default.white.bold(repo.name)}`);
+        console.log(chalk_1.default.gray(repo.desc));
+        console.log(chalk_1.default.yellow(`Language:`), chalk_1.default.white(repo.language), chalk_1.default.magenta(`Stars:`), repo.stargazers_count, chalk_1.default.magenta(`Forks:`), repo.forks_count);
+        console.log(chalk_1.default.green(`Created:`), new Date(repo.created_at).toLocaleDateString(), chalk_1.default.green(`Updated:`), new Date(repo.updated_at).toLocaleDateString());
+        console.log(chalk_1.default.blue(repo.html_url));
         console.log(line);
     });
-    console.log(chalk_1.default.gray(`Total commits: ${data.length}\n`));
+    console.log(chalk_1.default.gray(`Total repositories: ${data.length}\n`));
 }
 function displayUserRepoCommits(data) {
     const line = chalk_1.default.gray("─".repeat(60));
