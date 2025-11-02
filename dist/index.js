@@ -3,7 +3,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.rl = void 0;
 exports.getInput = getInput;
 exports.availCommands = availCommands;
 const promises_1 = require("node:readline/promises");
@@ -12,7 +11,7 @@ const figlet_1 = __importDefault(require("figlet"));
 const chalk_1 = __importDefault(require("chalk"));
 const node_console_1 = require("node:console");
 const utility_1 = require("./utility");
-exports.rl = (0, promises_1.createInterface)({
+const rl = (0, promises_1.createInterface)({
     input: node_process_1.stdin,
     output: node_process_1.stdout,
 });
@@ -67,23 +66,34 @@ function getInput(input) {
         console.log(chalk_1.default.green(`Fetching ${val[0]} ${val[1]} repo commits...`));
         (0, utility_1.fetchUserRepoCommits)(val[0], val[1]);
     }
+    // user repos-info
+    if (trimmedInput.startsWith("repo-info")) {
+        const str = trimmedInput.slice(9).replace(/\s/g, "");
+        const val = str.trim().split("/");
+        if (!val || val.length === 0 || val.length > 2)
+            console.log(chalk_1.default.red("Please Provide a Valid Username or Repo name  !!!"));
+        console.log(chalk_1.default.green(`Fetching ${val[0]} ${val[1]} repo commits...`));
+        (0, utility_1.fetchUserRepos)(val[0], val[1]);
+    }
+    // user top-repos
+    if (trimmedInput.startsWith("top-repos")) {
+        const username = trimmedInput.slice(10);
+        if (!username)
+            console.log(chalk_1.default.red("Please Provide a Valid Username  !!!"));
+        console.log(chalk_1.default.green(`Fetching ${username} top repos...`));
+        (0, utility_1.fetchUserTopRepos)(username);
+    }
     // help ---
     if (trimmedInput === "help")
         availCommands();
     // exit --
     if (trimmedInput === "exit") {
-        exports.rl.close();
-        exports.rl.removeAllListeners();
+        rl.close();
+        rl.removeAllListeners();
     }
 }
 function availCommands() {
     (0, node_console_1.log)(chalk_1.default.white.bold("\nAvailable Commands:\n"));
-    (0, node_console_1.log)(chalk_1.default.cyan.bold("Activity Commands"));
-    (0, node_console_1.log)(chalk_1.default.gray("\t fetch <username>             → Fetch recent activity for a user"));
-    (0, node_console_1.log)(chalk_1.default.gray("\t filter <username> <eventType>→ Show activity filtered by event type"));
-    (0, node_console_1.log)(chalk_1.default.gray("\t stats <username>              → Display summary of event counts by type"));
-    (0, node_console_1.log)(chalk_1.default.gray("\t since <username> <days>       → Show activity from the last N days"));
-    (0, node_console_1.log)(chalk_1.default.gray("\t view <username> <index>       → View details of a specific event\n"));
     (0, node_console_1.log)(chalk_1.default.cyan.bold("Repository Commands"));
     (0, node_console_1.log)(chalk_1.default.gray("\t repos <username>              → List all public repositories"));
     (0, node_console_1.log)(chalk_1.default.gray("\t top-repos <username>          → Show top repositories by stars"));
@@ -119,7 +129,6 @@ async function startCL() {
 }
 (async function startTerminal() {
     await startCL();
-    exports.rl.on("line", getInput);
+    rl.on("line", getInput);
 })();
-// startTerminal();
 //# sourceMappingURL=index.js.map

@@ -10,9 +10,10 @@ import {
   fetchUserStarred,
   fetchUserRepos,
   fetchUserRepoCommits,
+  fetchUserTopRepos
 } from "./utility";
 
-export const rl = createInterface({
+const rl = createInterface({
   input: stdin,
   output: stdout,
 });
@@ -85,6 +86,30 @@ export function getInput(input: string) {
     fetchUserRepoCommits(val[0], val[1]);
   }
 
+  // user repos-info
+  if (trimmedInput.startsWith("repo-info")) {
+    const str = trimmedInput.slice(9).replace(/\s/g, "");
+
+    const val = str.trim().split("/");
+
+    if (!val || val.length === 0 || val.length > 2)
+      console.log(
+        chalk.red("Please Provide a Valid Username or Repo name  !!!")
+      );
+    console.log(chalk.green(`Fetching ${val[0]} ${val[1]} repo commits...`));
+    fetchUserRepos(val[0], val[1]);
+  }
+
+  // user top-repos
+  if (trimmedInput.startsWith("top-repos")) {
+    const username = trimmedInput.slice(10);
+
+    if (!username)
+      console.log(chalk.red("Please Provide a Valid Username  !!!"));
+    console.log(chalk.green(`Fetching ${username} top repos...`));
+    fetchUserTopRepos(username);
+  }
+
   // help ---
   if (trimmedInput === "help") availCommands();
 
@@ -97,33 +122,6 @@ export function getInput(input: string) {
 
 export function availCommands() {
   log(chalk.white.bold("\nAvailable Commands:\n"));
-
-  log(chalk.cyan.bold("Activity Commands"));
-  log(
-    chalk.gray(
-      "\t fetch <username>             → Fetch recent activity for a user"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t filter <username> <eventType>→ Show activity filtered by event type"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t stats <username>              → Display summary of event counts by type"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t since <username> <days>       → Show activity from the last N days"
-    )
-  );
-  log(
-    chalk.gray(
-      "\t view <username> <index>       → View details of a specific event\n"
-    )
-  );
 
   log(chalk.cyan.bold("Repository Commands"));
   log(
@@ -200,5 +198,3 @@ async function startCL() {
   await startCL();
   rl.on("line", getInput);
 })();
-
-// startTerminal();
