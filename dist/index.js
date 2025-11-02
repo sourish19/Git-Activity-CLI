@@ -1,32 +1,42 @@
-#!/usr/bin/env node
-import { Command } from "commander";
+import { createInterface } from "node:readline/promises";
+import { stdin, stdout } from "node:process";
 import figlet from "figlet";
 import chalk from "chalk";
+import { log, dir, error } from "node:console";
 import axios from "axios";
-const log = console.log;
-async function doStuff() {
-    const text = await figlet.text("Git-Track");
-    log(chalk.blue(text));
-}
-const program = new Command();
-program
-    .name("git-track")
-    .description("A CLI to fetch user Github activity and display it in the terminal")
-    .version("1.0.0");
-program
-    .command("username")
-    .description("A command to fetch user Github activity")
-    .argument("<username>", "Github username")
-    .action(async (username, options) => {
-    try {
-        log(chalk.gray('Fetching user details....'));
-        const res = await axios.get(`https://api.github.com/users/${username}`);
-        const data = res.data;
-        console.log(data.name);
-    }
-    catch (error) {
-        log(chalk.red(`Username ${username} not valid`));
-    }
+import { getInput, fetchUser } from "./utility.js";
+const rl = createInterface({
+    input: stdin,
+    output: stdout,
 });
-// program.parseAsync();
+async function startCL() {
+    figlet.text("Git-Track", {
+        font: "ANSI Shadow",
+        horizontalLayout: "default",
+        verticalLayout: "default",
+        width: 80,
+        whitespaceBreak: true,
+    }, function (err, data) {
+        if (err) {
+            log(chalk.redBright("Something went wrong..."));
+            dir(err);
+            return;
+        }
+        log(`\n ${data} \n`);
+        log(chalk.red.bold("Welcome to" + " " + chalk.underline("GitHub Activity CLI") + " !!!"));
+        log("\n");
+        availCommands();
+    });
+}
+function availCommands() {
+    log(chalk.white.bold("Available Commands: \n"));
+    log(chalk.gray("\t fetch <username>       → Fetch GitHub activity for a user"));
+    log(chalk.gray("\t help                   → Show this list again"));
+    log(chalk.gray("\t exit                   → Quit the CLI"));
+}
+async function startTerminal() {
+    await startCL();
+    rl.on("line", getInput);
+}
+startTerminal();
 //# sourceMappingURL=index.js.map
