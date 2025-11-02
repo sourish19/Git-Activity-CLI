@@ -7,8 +7,10 @@ import {
   fetchUserFollowers,
   fetchUserFollowing,
   fetchUser,
-  fetchUserStarred
-} from "./utility.js";
+  fetchUserStarred,
+  fetchUserRepos,
+  fetchUserRepoCommits,
+} from "./utility";
 
 export const rl = createInterface({
   input: stdin,
@@ -35,7 +37,7 @@ export function getInput(input: string) {
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
 
-    console.log(chalk.green(`Fetching ${username} details...`));
+    console.log(chalk.green(`Fetching ${username} followers...`));
     fetchUserFollowers(username);
   }
 
@@ -45,18 +47,42 @@ export function getInput(input: string) {
 
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
-    console.log(chalk.green(`Fetching ${username} details...`));
+    console.log(chalk.green(`Fetching ${username} following...`));
     fetchUserFollowing(username);
   }
 
-  // user starre
+  // user starred
   if (trimmedInput.startsWith("starred")) {
     const username = trimmedInput.slice(8);
 
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
-    console.log(chalk.green(`Fetching ${username} details...`));
+    console.log(chalk.green(`Fetching ${username} starred repo...`));
     fetchUserStarred(username);
+  }
+
+  // user repos
+  if (trimmedInput.startsWith("repos")) {
+    const username = trimmedInput.slice(6);
+
+    if (!username)
+      console.log(chalk.red("Please Provide a Valid Username  !!!"));
+    console.log(chalk.green(`Fetching ${username} repository...`));
+    fetchUserRepos(username);
+  }
+
+  // user repos-commits
+  if (trimmedInput.startsWith("repo-commit")) {
+    const str = trimmedInput.slice(12).replace(/\s/g, "");
+
+    const val = str.trim().split("/");
+
+    if (!val || val.length === 0 || val.length > 2)
+      console.log(
+        chalk.red("Please Provide a Valid Username or Repo name  !!!")
+      );
+    console.log(chalk.green(`Fetching ${val[0]} ${val[1]} repo commits...`));
+    fetchUserRepoCommits(val[0], val[1]);
   }
 
   // help ---
@@ -170,9 +196,9 @@ async function startCL() {
   );
 }
 
-async function startTerminal() {
+(async function startTerminal() {
   await startCL();
   rl.on("line", getInput);
-}
+})();
 
-startTerminal();
+// startTerminal();

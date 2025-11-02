@@ -1,9 +1,25 @@
-import axios from "axios";
-import chalk from "chalk";
-import { log } from "node:console";
-export async function fetchUser(username) {
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.fetchUser = fetchUser;
+exports.fetchUserFollowers = fetchUserFollowers;
+exports.fetchUserFollowing = fetchUserFollowing;
+exports.fetchUserStarred = fetchUserStarred;
+exports.fetchUserRepos = fetchUserRepos;
+exports.fetchUserRepoCommits = fetchUserRepoCommits;
+exports.displayUserProfile = displayUserProfile;
+exports.displayUserFollowing = displayUserFollowing;
+exports.displayUserFollower = displayUserFollower;
+exports.displayUserStarred = displayUserStarred;
+exports.displayUserRepos = displayUserRepos;
+exports.displayUserRepoCommits = displayUserRepoCommits;
+const axios_1 = __importDefault(require("axios"));
+const chalk_1 = __importDefault(require("chalk"));
+async function fetchUser(username) {
     try {
-        const res = await axios.get(`https://api.github.com/users/${username}`);
+        const res = await axios_1.default.get(`https://api.github.com/users/${username}`);
         const data = res.data;
         const curatedData = {
             name: data.name || "NA",
@@ -18,13 +34,13 @@ export async function fetchUser(username) {
         displayUserProfile(curatedData);
     }
     catch (error) {
-        console.error(chalk.red.bold("Failed to fetch user detaols"));
+        console.error(chalk_1.default.red.bold("Failed to fetch user detaols"));
         return null;
     }
 }
-export async function fetchUserFollowers(username) {
+async function fetchUserFollowers(username) {
     try {
-        const res = await axios.get(`https://api.github.com/users/${username}/followers`);
+        const res = await axios_1.default.get(`https://api.github.com/users/${username}/followers`);
         const data = res.data;
         const curatedData = data.map((user) => {
             return {
@@ -36,13 +52,13 @@ export async function fetchUserFollowers(username) {
         displayUserFollower(curatedData);
     }
     catch (error) {
-        console.error(chalk.red.bold("Failed to fetch user followers"));
+        console.error(chalk_1.default.red.bold("Failed to fetch user followers"));
         return null;
     }
 }
-export async function fetchUserFollowing(username) {
+async function fetchUserFollowing(username) {
     try {
-        const res = await axios.get(`https://api.github.com/users/${username}/following`);
+        const res = await axios_1.default.get(`https://api.github.com/users/${username}/following`);
         const data = res.data;
         const curatedData = data.map((user) => {
             return {
@@ -54,14 +70,13 @@ export async function fetchUserFollowing(username) {
         displayUserFollowing(curatedData);
     }
     catch (error) {
-        log(error);
-        console.error(chalk.red.bold("Failed to fetch user following"));
+        console.error(chalk_1.default.red.bold("Failed to fetch user following"));
         return null;
     }
 }
-export async function fetchUserStarred(username) {
+async function fetchUserStarred(username) {
     try {
-        const res = await axios.get(`https://api.github.com/users/${username}/starred`);
+        const res = await axios_1.default.get(`https://api.github.com/users/${username}/starred`);
         const data = res.data;
         const curatedData = data.map((repo) => {
             return {
@@ -74,12 +89,55 @@ export async function fetchUserStarred(username) {
         displayUserStarred(curatedData);
     }
     catch (error) {
-        log(error);
-        console.error(chalk.red.bold("Failed to fetch user following"));
+        console.error(chalk_1.default.red.bold("Failed to fetch user following"));
         return null;
     }
 }
-export function displayUserProfile(data) {
+async function fetchUserRepos(username) {
+    try {
+        const res = await axios_1.default.get(`https://api.github.com/users/${username}/repos`);
+        const data = res.data;
+        const curatedData = data.map((repo) => {
+            return {
+                id: repo.id,
+                name: repo.name,
+                desc: repo.description || "No description provided.",
+                html_url: repo.html_url,
+                language: repo.language,
+                created_at: repo.created_at,
+                updated_at: repo.updated_at,
+                forks_count: repo.forks_count,
+                stargazers_count: repo.stargazers_count,
+            };
+        });
+        displayUserRepos(curatedData);
+    }
+    catch (error) {
+        console.error(chalk_1.default.red.bold("Failed to fetch user following"));
+        return null;
+    }
+}
+async function fetchUserRepoCommits(username, repoName) {
+    try {
+        const res = await axios_1.default.get(`https://api.github.com/repos/${username}/${repoName}/commits`);
+        const data = res.data;
+        const curatedData = data.map((repo) => {
+            return {
+                sha: repo.sha,
+                commiter: repo.commit.committer.name,
+                commit: repo.commit.message,
+                date: repo.commit.committer.date,
+                html_url: repo.html_url,
+            };
+        });
+        displayUserRepoCommits(curatedData);
+    }
+    catch (error) {
+        console.error(chalk_1.default.red.bold("Failed to fetch user following"));
+        return null;
+    }
+}
+function displayUserProfile(data) {
     const curatedData = {
         name: data.name,
         bio: data.bio || "NA",
@@ -90,99 +148,113 @@ export function displayUserProfile(data) {
         twitter_username: data.twitter_username || "NA",
         public_repos: data.public_repos || "NA",
     };
-    const line = chalk.gray("─".repeat(50));
+    const line = chalk_1.default.gray("─".repeat(50));
     console.log("\n" + line);
-    console.log(chalk.bold.cyan("Name:           ") + chalk.white(curatedData.name));
-    console.log(chalk.bold.cyan("Bio:            ") +
-        chalk.white(curatedData.bio === "NA" ? chalk.red("NA") : curatedData.bio));
-    console.log(chalk.bold.cyan("Location:       ") +
-        chalk.white(curatedData.location === "NA" ? chalk.red("NA") : curatedData.location));
-    console.log(chalk.bold.cyan("Email:          ") +
-        chalk.white(curatedData.email === "NA" ? chalk.red("NA") : curatedData.email));
-    console.log(chalk.bold.cyan("Twitter:        ") +
-        chalk.white(curatedData.twitter_username === "NA"
-            ? chalk.red("NA")
+    console.log(chalk_1.default.bold.cyan("Name:           ") + chalk_1.default.white(curatedData.name));
+    console.log(chalk_1.default.bold.cyan("Bio:            ") +
+        chalk_1.default.white(curatedData.bio === "NA" ? chalk_1.default.red("NA") : curatedData.bio));
+    console.log(chalk_1.default.bold.cyan("Location:       ") +
+        chalk_1.default.white(curatedData.location === "NA" ? chalk_1.default.red("NA") : curatedData.location));
+    console.log(chalk_1.default.bold.cyan("Email:          ") +
+        chalk_1.default.white(curatedData.email === "NA" ? chalk_1.default.red("NA") : curatedData.email));
+    console.log(chalk_1.default.bold.cyan("Twitter:        ") +
+        chalk_1.default.white(curatedData.twitter_username === "NA"
+            ? chalk_1.default.red("NA")
             : curatedData.twitter_username));
-    console.log(chalk.bold.cyan("Public Repos:   ") + chalk.yellow(curatedData.public_repos));
-    console.log(chalk.bold.cyan("Followers:      ") + chalk.green(curatedData.followers));
-    console.log(chalk.bold.cyan("Following:      ") + chalk.green(curatedData.following));
+    console.log(chalk_1.default.bold.cyan("Public Repos:   ") + chalk_1.default.yellow(curatedData.public_repos));
+    console.log(chalk_1.default.bold.cyan("Followers:      ") + chalk_1.default.green(curatedData.followers));
+    console.log(chalk_1.default.bold.cyan("Following:      ") + chalk_1.default.green(curatedData.following));
     console.log(line + "\n");
 }
 // will make this one function  later
-export function displayUserFollowing(data) {
-    const line = chalk.gray("─".repeat(50));
+function displayUserFollowing(data) {
+    const line = chalk_1.default.gray("─".repeat(50));
     console.log("\n" + line);
-    console.log(chalk.white.bold("Following:\n"));
+    console.log(chalk_1.default.white.bold("Following:\n"));
     if (!data || data.length === 0) {
-        console.log(chalk.red("No following users found.\n"));
+        console.log(chalk_1.default.red("No following users found.\n"));
         console.log(line + "\n");
         return;
     }
     // Map and display each following user
     data.forEach((user, index) => {
-        console.log(chalk.cyan(`${index + 1}. `) +
-            chalk.white(`${user.name}`) +
-            chalk.gray(`   (${user.html_url})`));
+        console.log(chalk_1.default.cyan(`${index + 1}. `) +
+            chalk_1.default.white(`${user.name}`) +
+            chalk_1.default.gray(`   (${user.html_url})`));
     });
-    console.log("\n" + chalk.gray(`Total following: ${data.length}`));
+    console.log("\n" + chalk_1.default.gray(`Total following: ${data.length}`));
     console.log(line + "\n");
 }
-export function displayUserFollower(data) {
-    const line = chalk.gray("─".repeat(50));
+function displayUserFollower(data) {
+    const line = chalk_1.default.gray("─".repeat(50));
     console.log("\n" + line);
-    console.log(chalk.white.bold("Followers:\n"));
+    console.log(chalk_1.default.white.bold("Followers:\n"));
     if (!data || data.length === 0) {
-        console.log(chalk.red("No Followers found.\n"));
+        console.log(chalk_1.default.red("No Followers found.\n"));
         console.log(line + "\n");
         return;
     }
     // Map and display each following user
     data.forEach((user, index) => {
-        console.log(chalk.cyan(`${index + 1}. `) +
-            chalk.white(`${user.name}`) +
-            chalk.gray(`   (${user.html_url})`));
+        console.log(chalk_1.default.cyan(`${index + 1}. `) +
+            chalk_1.default.white(`${user.name}`) +
+            chalk_1.default.gray(`   (${user.html_url})`));
     });
-    console.log("\n" + chalk.gray(`Total Followers: ${data.length}`));
+    console.log("\n" + chalk_1.default.gray(`Total Followers: ${data.length}`));
     console.log(line + "\n");
     // console.log(line + "\n");
 }
-export function displayUserStarred(data) {
-    const line = chalk.gray("─".repeat(50));
+function displayUserStarred(data) {
+    const line = chalk_1.default.gray("─".repeat(50));
     console.log("\n" + line);
-    console.log(chalk.white.bold("⭐ Starred Repositories:\n"));
+    console.log(chalk_1.default.white.bold("⭐ Starred Repositories:\n"));
     if (!data || data.length === 0) {
-        console.log(chalk.red("No starred repositories found.\n"));
+        console.log(chalk_1.default.red("No starred repositories found.\n"));
         console.log(line + "\n");
         return;
     }
     data.forEach((repo, index) => {
-        console.log(`${chalk.cyan(index + 1 + ".")} ${chalk.white.bold(repo.name)}`);
-        console.log(chalk.gray(repo.desc));
-        console.log(chalk.blue(repo.html_url));
+        console.log(`${chalk_1.default.cyan(index + 1 + ".")} ${chalk_1.default.white.bold(repo.name)}`);
+        console.log(chalk_1.default.gray(repo.desc));
+        console.log(chalk_1.default.blue(repo.html_url));
         console.log(line);
     });
-    console.log(chalk.gray(`Total starred repos: ${data.length}\n`));
+    console.log(chalk_1.default.gray(`Total starred repos: ${data.length}\n`));
 }
-export function availCommands() {
-    log(chalk.white.bold("\nAvailable Commands:\n"));
-    log(chalk.cyan.bold("Activity Commands"));
-    log(chalk.gray("\t fetch <username>             → Fetch recent activity for a user"));
-    log(chalk.gray("\t filter <username> <eventType>→ Show activity filtered by event type"));
-    log(chalk.gray("\t stats <username>              → Display summary of event counts by type"));
-    log(chalk.gray("\t since <username> <days>       → Show activity from the last N days"));
-    log(chalk.gray("\t view <username> <index>       → View details of a specific event\n"));
-    log(chalk.cyan.bold("Repository Commands"));
-    log(chalk.gray("\t repos <username>              → List all public repositories"));
-    log(chalk.gray("\t top-repos <username>          → Show top repositories by stars"));
-    log(chalk.gray("\t repo-info <user>/<repo>       → Display info about a specific repository"));
-    log(chalk.gray("\t repo-commits <user>/<repo>    → Show recent commits of a repository\n"));
-    log(chalk.cyan.bold("User Commands"));
-    log(chalk.gray("\t profile <username>            → Display user profile"));
-    log(chalk.gray("\t followers <username>          → List followers of the user"));
-    log(chalk.gray("\t following <username>          → List users followed by the user"));
-    log(chalk.gray("\t starred <username>            → List repositories starred by the user\n"));
-    log(chalk.cyan.bold("Utility Commands"));
-    log(chalk.gray("\t help                          → Show this list again"));
-    log(chalk.gray("\t exit                          → Quit the CLI\n"));
+function displayUserRepos(data) {
+    const line = chalk_1.default.gray("─".repeat(60));
+    console.log("\n" + line);
+    console.log(chalk_1.default.white.bold("📝 Recent Commits:\n"));
+    if (!data || data.length === 0) {
+        console.log(chalk_1.default.red("No commits found.\n"));
+        console.log(line + "\n");
+        return;
+    }
+    data.forEach((commit, index) => {
+        console.log(`${chalk_1.default.cyan(index + 1 + ".")} ${chalk_1.default.white.bold(commit.commit)}`);
+        console.log(chalk_1.default.gray(`Committer:`), chalk_1.default.white(commit.committer));
+        console.log(chalk_1.default.gray(`Date:`), chalk_1.default.white(new Date(commit.date).toLocaleString()));
+        console.log(chalk_1.default.blue(commit.html_url));
+        console.log(line);
+    });
+    console.log(chalk_1.default.gray(`Total commits: ${data.length}\n`));
+}
+function displayUserRepoCommits(data) {
+    const line = chalk_1.default.gray("─".repeat(60));
+    console.log("\n" + line);
+    console.log(chalk_1.default.white.bold("Recent Commits:\n"));
+    if (!data || data.length === 0) {
+        console.log(chalk_1.default.red("No commits found.\n"));
+        console.log(line + "\n");
+        return;
+    }
+    data.forEach((commit, index) => {
+        console.log(`${chalk_1.default.cyan(index + 1 + ".")} ${chalk_1.default.white.bold(commit.commit)}`);
+        console.log(chalk_1.default.gray(`Committer:`), chalk_1.default.white(commit.committer));
+        console.log(chalk_1.default.gray(`Date:`), chalk_1.default.white(new Date(commit.date).toLocaleString()));
+        console.log(chalk_1.default.blue(commit.html_url));
+        console.log(line);
+    });
+    console.log(chalk_1.default.gray(`Total commits: ${data.length}\n`));
 }
 //# sourceMappingURL=utility.js.map
