@@ -20,5 +20,6 @@ export declare function fetchUser(username: string): Promise<{
     public_repos: any;
 } | null>;
 export declare function getInput(input: string): void;
+export declare function availCommands(): void;
 export {};
 //# sourceMappingURL=utility.d.ts.map

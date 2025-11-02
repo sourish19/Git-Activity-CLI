@@ -3,22 +3,21 @@ import { stdin, stdout } from "node:process";
 import figlet from "figlet";
 import chalk from "chalk";
 import { log, dir, error } from "node:console";
-import axios from "axios";
-import { getInput, fetchUser } from "./utility.js";
+import { getInput, availCommands } from "./utility.js";
 
-const rl = createInterface({
+export const rl = createInterface({
   input: stdin,
   output: stdout,
 });
 
 async function startCL() {
   figlet.text(
-    "Git-Track",
+    "Git-Activity-CLI",
     {
       font: "ANSI Shadow",
       horizontalLayout: "default",
       verticalLayout: "default",
-      width: 80,
+      width: 150,
       whitespaceBreak: true,
     },
     function (err, data) {
@@ -37,15 +36,6 @@ async function startCL() {
       availCommands();
     }
   );
-}
-
-function availCommands() {
-  log(chalk.white.bold("Available Commands: \n"));
-  log(
-    chalk.gray("\t fetch <username>       → Fetch GitHub activity for a user")
-  );
-  log(chalk.gray("\t help                   → Show this list again"));
-  log(chalk.gray("\t exit                   → Quit the CLI"));
 }
 
 async function startTerminal() {
