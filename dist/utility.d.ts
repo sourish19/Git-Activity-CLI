@@ -9,10 +9,12 @@ interface UserProfile {
     public_repos: number;
 }
 export declare function getInput(input: string): void;
-export declare function fetchUser(username: string, type: string): Promise<null | undefined>;
+export declare function fetchUser(username: string): Promise<null | undefined>;
+export declare function fetchUserFollowers(username: string): Promise<null | undefined>;
+export declare function fetchUserFollowing(username: string): Promise<null | undefined>;
 export declare function displayUserProfile(data: UserProfile): void;
-export declare function displayUserFollowing(data: number): void;
-export declare function displayUserFollower(data: number): void;
+export declare function displayUserFollowing(data: any[]): void;
+export declare function displayUserFollower(data: any[]): void;
 export declare function availCommands(): void;
 export {};
 //# sourceMappingURL=utility.d.ts.map

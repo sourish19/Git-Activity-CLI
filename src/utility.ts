@@ -15,6 +15,12 @@ interface UserProfile {
   public_repos: number;
 }
 
+interface UserData {
+  id: number;
+  login: string;
+  html_url: string;
+}
+
 export function getInput(input: string) {
   const trimmedInput = input.trim();
 
@@ -25,7 +31,7 @@ export function getInput(input: string) {
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
     console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUser(username, "profile");
+    fetchUser(username);
   }
 
   // user followers
@@ -36,7 +42,7 @@ export function getInput(input: string) {
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
 
     console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUser(username, "followers");
+    fetchUserFollowers(username);
   }
 
   // user following
@@ -46,7 +52,7 @@ export function getInput(input: string) {
     if (!username)
       console.log(chalk.red("Please Provide a Valid Username  !!!"));
     console.log(chalk.green(`Fetching ${username} details...`));
-    fetchUser(username, "followers");
+    fetchUserFollowing(username);
   }
 
   // help ---
@@ -59,7 +65,7 @@ export function getInput(input: string) {
   }
 }
 
-export async function fetchUser(username: string, type: string) {
+export async function fetchUser(username: string) {
   try {
     const res = await axios.get(`https://api.github.com/users/${username}`);
     const data = res.data;
@@ -75,14 +81,55 @@ export async function fetchUser(username: string, type: string) {
       public_repos: data.public_repos || "NA",
     };
 
-    if (type === "profile") displayUserProfile(curatedData);
-
-    if (type === "followers") displayUserFollower(curatedData.followers);
-
-    if (type === "following") displayUserFollowing(curatedData.following);
+    displayUserProfile(curatedData);
   } catch (error) {
-    log(error)
+    log(error);
     console.error(chalk.red.bold("Failed to fetch user detaols"));
+    return null;
+  }
+}
+
+export async function fetchUserFollowers(username: string) {
+  try {
+    const res = await axios.get(
+      `https://api.github.com/users/${username}/followers`
+    );
+    const data: UserData[] = res.data;
+
+    const curatedData = data.map((user) => {
+      return {
+        id: user.id,
+        name: user.login,
+        html_url: user.html_url,
+      };
+    });
+
+    displayUserFollower(curatedData);
+  } catch (error) {
+    console.error(chalk.red.bold("Failed to fetch user followers"));
+    return null;
+  }
+}
+
+export async function fetchUserFollowing(username: string) {
+  try {
+    const res = await axios.get(
+      `https://api.github.com/users/${username}/following`
+    );
+    const data: UserData[] = res.data;
+
+    const curatedData = data.map((user) => {
+      return {
+        id: user.id,
+        name: user.login,
+        html_url: user.html_url,
+      };
+    });
+
+    displayUserFollowing(curatedData);
+  } catch (error) {
+    log(error);
+    console.error(chalk.red.bold("Failed to fetch user following"));
     return null;
   }
 }
@@ -141,34 +188,54 @@ export function displayUserProfile(data: UserProfile) {
   console.log(line + "\n");
 }
 
-export function displayUserFollowing(data: number) {
+// will make this one function  later
+export function displayUserFollowing(data: any[]) {
   const line = chalk.gray("─".repeat(50));
   console.log("\n" + line);
   console.log(chalk.white.bold("Following:\n"));
 
-  if (!data) {
+  if (!data || data.length === 0) {
     console.log(chalk.red("No following users found.\n"));
     console.log(line + "\n");
     return;
   }
 
-  console.log("\n" + chalk.gray(`Total following: ${data}`));
+  // Map and display each following user
+  data.forEach((user, index) => {
+    console.log(
+      chalk.cyan(`${index + 1}. `) +
+        chalk.white(`${user.name}`) +
+        chalk.gray(`   (${user.html_url})`)
+    );
+  });
+
+  console.log("\n" + chalk.gray(`Total following: ${data.length}`));
   console.log(line + "\n");
 }
 
-export function displayUserFollower(data: number) {
+export function displayUserFollower(data: any[]) {
   const line = chalk.gray("─".repeat(50));
   console.log("\n" + line);
   console.log(chalk.white.bold("Followers:\n"));
 
-  if (!data) {
+  if (!data || data.length === 0) {
     console.log(chalk.red("No Followers found.\n"));
     console.log(line + "\n");
     return;
   }
 
-  console.log("\n" + chalk.gray(`Total Followers: ${data}`));
+  // Map and display each following user
+  data.forEach((user, index) => {
+    console.log(
+      chalk.cyan(`${index + 1}. `) +
+        chalk.white(`${user.name}`) +
+        chalk.gray(`   (${user.html_url})`)
+    );
+  });
+
+  console.log("\n" + chalk.gray(`Total Followers: ${data.length}`));
   console.log(line + "\n");
+  // console.log(line + "\n");
 }
 
 export function availCommands() {
